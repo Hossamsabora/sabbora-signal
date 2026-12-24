@@ -26,9 +26,11 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'text/plain', ...cors });
     return res.end('sabbora-signal ok peers=' + peers.size);
   }
-  // the student page is served from this same host
+  // the student page is served from this same host (host is resolved per request)
+  const fwdHost = (req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+  const html = fwdHost && PAGE.indexOf('__HOST__') !== -1 ? PAGE.split('__HOST__').join(fwdHost) : PAGE;
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', ...cors });
-  res.end(PAGE);
+  res.end(html);
 });
 
 const wss = new WebSocketServer({ server, path: undefined, perMessageDeflate: false });
